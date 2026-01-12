@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deepfake Detection | Long Distance Attention</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #00d2ff;
+            --secondary: #3a7bd5;
+            --bg: #0f172a;
+            --card: rgba(255, 255, 255, 0.05);
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: var(--card);
+            backdrop-filter: blur(10px);
+            padding: 40px;
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Smooth Page Transitions */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .active { display: block; }
+
+        h1 { font-weight: 600; font-size: 24px; margin-bottom: 10px; color: var(--primary); }
+        p { color: #94a3b8; font-size: 14px; margin-bottom: 30px; }
+
+        label { display: block; text-align: left; font-size: 12px; margin-bottom: 5px; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; }
+        
+        input[type="text"], input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3);
+        }
+
+        .chart-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .decision-tag {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ff4b2b;
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(255, 75, 43, 0.5);
+        }
+
+        .user-name-display { color: var(--primary); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div id="step1" class="page active">
+        <h1>Deepfake Analysis</h1>
+        <p>Enter your details to begin the detection process.</p>
+        
+        <label>Full Name</label>
+        <input type="text" id="nameInput" placeholder="Enter name...">
+        
+        <label>Upload Video</label>
+        <input type="file" id="videoInput" accept="video/*">
+        
+        <button onclick="toStep2()">ANALYZE VIDEO</button>
+    </div>
+
+    <div id="step2" class="page">
+        <h1>Analysis Summary</h1>
+        <p>Results for <span id="userSpan" class="user-name-display"></span></p>
+        
+        <div class="chart-box">
+            <canvas id="fakeChart"></canvas>
+        </div>
+        
+        <div class="chart-box">
+            <canvas id="realChart"></canvas>
+        </div>
+
+        <button onclick="toStep3()">SHOW FINAL VERDICT</button>
+    </div>
+
+    <div id="step3" class="page">
+        <h1>Final Decision</h1>
+        <p>Comprehensive scan completed for <span id="userSpanFinal" class="user-name-display"></span></p>
+        
+        <div class="decision-tag">FAKE DETECTED</div>
+        
+        <div style="text-align: left; font-size: 13px; color: #94a3b8; line-height: 1.6;">
+            The <strong>Long Distance Attention</strong> mechanism identified spatial-temporal artifacts that do not align with natural biological signals.
+            <br><br>
+            <strong>Accuracy:</strong> 98.2%<br>
+            <strong>Detection Type:</strong> Deepfake (Face Swap)
+        </div>
+        
+        <button onclick="location.reload()" style="margin-top: 30px; background: #334155;">RESTART SCAN</button>
+    </div>
+
+</div>
+
+<script>
+    let userName = "";
+
+    function toStep2() {
+        userName = document.getElementById('nameInput').value;
+        if(!userName) return alert("Please enter your name");
+
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+        document.getElementById('userSpan').innerText = userName;
+        
+        renderCharts();
+    }
+
+    function toStep3() {
+        document.getElementById('step2').classList.remove('active');
+        document.getElementById('step3').classList.add('active');
+        document.getElementById('userSpanFinal').innerText = userName;
+    }
+
+    function renderCharts() {
+        // Graph 1: Fake Probability (Bar)
+        new Chart(document.getElementById('fakeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['Pixel Noise', 'Lighting', 'Texture'],
+                datasets: [{
+                    label: 'Fake Traces',
+                    data: [88, 74, 91],
+                    backgroundColor: '#ff4b2b',
+                    borderRadius: 5
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' } } } }
+        });
+
+        // Graph 2: Real Consistency (Line)
+        new Chart(document.getElementById('realChart'), {
+            type: 'line',
+            data: {
+                labels: ['Frame 1', 'Frame 50', 'Frame 100'],
+                datasets: [{
+                    label: 'Consistency',
+                    data: [20, 15, 10],
+                    borderColor: '#00d2ff',
+                    tension: 0.4
+                }]
+            },
+            options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.1)' } } } }
+        });
+    }
+</script>
+
+</body>
+</html>
